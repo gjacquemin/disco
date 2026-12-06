@@ -1,5 +1,6 @@
 # Private settings
 config.local.h
+/board_esp32/
 
 # Local tests and validation reports
 /tests/
