@@ -363,6 +363,8 @@ Le téléphone doit joindre le lecteur sur le réseau local. Une réservation DH
 
 ### Accès réseau
 
+Le nom du lecteur sur le réseau (hostname) est `Disco-` suivi des 12 caractères hexadécimaux de son adresse MAC Wi-Fi, sans séparateurs, par exemple `Disco-AABBCCDDEEFF`. Il reste identique après redémarrage et apparaît dans le journal série. L’accès par ce nom dépend du routeur ; aucune adresse `.local` n’est créée automatiquement.
+
 Le serveur HTTP local ne possède pas de mot de passe : les appareils du même réseau peuvent gérer le lecteur. Le port 80 reste réservé au réseau local, sans exposition directe sur Internet. Une erreur HTTP 431 peut indiquer un nom de fichier trop long après encodage ; un nom plus court réduit la taille de l’en-tête.
 
 ## Mise à jour de l’interface Web

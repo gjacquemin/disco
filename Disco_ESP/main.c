@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <strings.h>
 #include <dirent.h>
@@ -52,7 +53,8 @@ static void wifi_task(void *arg) {
     wifi_events=xEventGroupCreate(); configASSERT(wifi_events);
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
-    esp_netif_create_default_wifi_sta();
+    esp_netif_t *sta_netif=esp_netif_create_default_wifi_sta();
+    configASSERT(sta_netif);
     wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&init));
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
@@ -63,6 +65,15 @@ static void wifi_task(void *arg) {
     if(!wifi_credentials_valid(&wifi_connect_credentials)) { DISCO_LOGE(TAG,"Identifiants Wi-Fi invalides"); vTaskDelete(NULL); return; }
     memcpy(cfg.sta.ssid,wifi_connect_credentials.ssid,sl); memcpy(cfg.sta.password,wifi_connect_credentials.password,pl);
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    // Use the full station MAC, including leading zeroes, before DHCP starts.
+    uint8_t mac[6];
+    char hostname[sizeof("Disco-")+12];
+    ESP_ERROR_CHECK(esp_wifi_get_mac(WIFI_IF_STA,mac));
+    snprintf(hostname,sizeof(hostname),"Disco-%02X%02X%02X%02X%02X%02X",
+             (unsigned)mac[0],(unsigned)mac[1],(unsigned)mac[2],
+             (unsigned)mac[3],(unsigned)mac[4],(unsigned)mac[5]);
+    ESP_ERROR_CHECK(esp_netif_set_hostname(sta_netif,hostname));
+    DISCO_LOGI(TAG,"Hostname Wi-Fi : %s",hostname);
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA,&cfg));
     DISCO_LOGI(TAG,"Tentative Wi-Fi (FAST=%d)",WIFI_FAST);
     ESP_ERROR_CHECK(esp_wifi_start());
